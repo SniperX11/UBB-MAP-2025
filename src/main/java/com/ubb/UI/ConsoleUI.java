@@ -1,192 +1,451 @@
 package com.ubb.UI;
 
-import com.ubb.Domain.Duck;
-import com.ubb.Domain.Persoana;
-import com.ubb.Domain.TipRata;
-import com.ubb.Domain.User;
-import com.ubb.Service.DuckSocialNetwork;
-import com.ubb.Service.NetworkService;
-import com.ubb.Validator.*;
+import com.ubb.Domain.*;
+import com.ubb.Service.*;
 
-import java.util.Collection;
-import java.util.Date;
+import java.sql.SQLOutput;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class ConsoleUI {
-
-    private final NetworkService network;
+    private final UserService userService;
+    private final FriendshipService friendshipService;
+    private final CardService cardService;
+    private final MessageService messageService;
+    private final EventService eventService;
     private final Scanner scanner;
 
-    private final Validator<String> emailValidator;
-    private final Validator<String> passwordValidator;
-    private final Validator<Double> positiveDoubleValidator;
-
-    public ConsoleUI(NetworkService network) {
-        this.network = network;
+    public ConsoleUI(UserService userService, FriendshipService friendshipService, CardService cardService, MessageService messageService, EventService eventService) {
+        this.userService = userService;
+        this.friendshipService = friendshipService;
+        this.cardService = cardService;
+        this.messageService = messageService;
+        this.eventService = eventService;
         this.scanner = new Scanner(System.in);
-
-        this.emailValidator = new EmailValidator();
-        this.passwordValidator = new PasswordValidator();
-        this.positiveDoubleValidator = new PositiveDoubleValidator();
     }
 
-    public void run() {
-        System.out.println("Bun venit la DuckSocialNetwork");
-        boolean running = true;
-        while (running) {
+    public void run(){
+        while(true){
             printMenu();
-            String choice = scanner.nextLine();
-            switch (choice) {
-                case "1":
-                    handleAddUser(); break;
-                case "2":
-                    handleRemoveUser(); break;
-                case "3":
-                    handleAddFriendship(); break;
-                case "4":
-                    handleRemoveFriendship(); break;
-                case "5":
-                    handleShowCommunityCount(); break;
-                case "6":
-                    handleShowMostSociable(); break;
-                case "7":
-                    handleListUsers(); break;
-                case "0":
-                    running = false;
-                    break;
-                default: System.out.println("Optiune invalida");
+            String comand = scanner.nextLine().trim();
+            try {
+                switch (comand) {
+                    case "1":
+                        handleAddUser();
+                        break;
+                    case "2":
+                        handleDeleteUser();
+                        break;
+                    case "3":
+                        handleShowAllUsers();
+                        break;
+                    case "4":
+                        handleAddFriendship();
+                        break;
+                    case "5":
+                        handleDeleteFriendship();
+                        break;
+                    case "6":
+                        handleShowAllFriendships();
+                        break;
+                    case "7":
+                        handleShowNumberOfCommunities();
+                        break;
+                    case "8":
+                        handleShowMostSociableCommunity();
+                        break;
+                    case "9":
+                        handleSendMessage();
+                        break;
+                    case "10":
+                        handleShowConversation();
+                        break;
+                    case "11":
+                        handleManageCards();
+                        break;
+                    case "12":
+                        handleManageEvents();
+                        break;
+                    case "0":
+                        System.out.println("Iesire din aplicatie. La revedere!");
+                        return;
+                    default:
+                        System.out.println("Optiune invalida! Te rog incearca din nou.");
+                }
+            }catch (Exception e){
+                System.out.println("Eroare: " + e.getMessage());
             }
+            System.out.println("Apasa Enter pentru a continua...");
+            scanner.nextLine();
         }
-        System.out.println("La revedere!");
-        scanner.close();
     }
 
-    private void printMenu() {
-        System.out.println("\n--- Meniu Principal ---");
-        System.out.println("1. Adaugare Utilizator (Persoana / Rata)");
-        System.out.println("2. Stergere Utilizator");
-        System.out.println("3. Adaugare Prietenie");
-        System.out.println("4. Stergere Prietenie");
-        System.out.println("5. Afisare Numar Comunitati");
-        System.out.println("6. Afisare Cea Mai Sociabila Comunitate (Diametru Max)");
-        System.out.println("7. Listare Toti Utilizatorii (cu ID-uri)");
-        System.out.println("0. Iesire");
-        System.out.print("Alegeti o optiune: ");
+    private void printMenu(){
+        System.out.println("\n----- Meniu DuckSocialNetwork----");
+        System.out.println("1. Adauga Utilizator (Persoana/Rata)");
+        System.out.println("2. Sterge Utilizator ");
+        System.out.println("3. Afiseaza toti utilizatorii ");
+        System.out.println("4. Adauga Prietenie ");
+        System.out.println("5. Sterge Prietenie ");
+        System.out.println("6. Afiseaza toate prieteniile ");
+        System.out.println("7. Afiseaza numarul de comunitati ");
+        System.out.println("8. Afiseaza cea mai sociabila comunitate ");
+        System.out.println("9. Trimite mesaj ");
+        System.out.println("10. Afiseaza conversatia dintre 2 utilizatori ");
+        System.out.println("11. Gestioneaza Carduri ");
+        System.out.println("12. Gestioneaza Evenimente ");
+        System.out.println("0. Iesire ");
+        System.out.print("Alege o optiune: ");
+        System.out.println(">>>");
     }
 
-    private void handleListUsers() {
-        System.out.println("--- Lista Utilizatorilor ---");
-        Collection<User> users = network.getAllUsers();
-        if (users.isEmpty()) {
-            System.out.println("Reteaua este goala");
-            return;
+    private void handleAddUser() {
+        System.out.println("Adauga Utilizator:(P)ersoana/(D)uck ?");
+        String type = scanner.nextLine().trim().toUpperCase();
+
+        System.out.println("Username: ");
+        String username = scanner.nextLine();
+        System.out.println("Email: ");
+        String email = scanner.nextLine();
+        System.out.println("Password: ");
+        String password = scanner.nextLine();
+
+        if (type.equals("P")) {
+
+            System.out.println("Nume: ");
+            String nume = scanner.nextLine();
+            System.out.println("Prenume: ");
+            String prenume = scanner.nextLine();
+            System.out.println("Data Nasterii (YYYY-MM-DD): ");
+            LocalDate dataNasterii = LocalDate.parse(scanner.nextLine());
+            System.out.println("Ocupatie: ");
+            String ocupatie = scanner.nextLine();
+            System.out.println("Nivel Empatie (1-10): ");
+            int nivelEmpatie = Integer.parseInt(scanner.nextLine());
+
+            userService.addPersoana(username, email, password, nume, prenume, dataNasterii, ocupatie, nivelEmpatie);
+            System.out.println("Persoana adaugata cu succes!");
+
+        } else if (type.equals("D")) {
+
+            System.out.println("Tip Rata (FLYING, SWIMMING, FLYING_AND_SWIMMING): ");
+            TipRata tipRata = TipRata.valueOf(scanner.nextLine().toUpperCase());
+            System.out.println("Viteza: ");
+            double viteza = Double.parseDouble(scanner.nextLine());
+            System.out.println("Rezistenta: ");
+            double rezistenta = Double.parseDouble(scanner.nextLine());
+
+            userService.addDuck(username, email, password, tipRata, viteza, rezistenta);
+            System.out.println("Duck adaugata cu succes");
+
+        } else {
+            System.out.println("Tip invalid! Te rog alege 'P' pentru Persoana sau 'D' pentru Duck");
         }
-        for (User user : users) {
+
+    }
+
+
+      private void handleDeleteUser() {
+          System.out.println("Introdu ID-ul utilizatorului de sters: ");
+          Long id = Long.parseLong(scanner.nextLine());
+          User deleted = userService.deleteUser(id);
+          if(deleted == null){
+              System.out.println("Utilizatorul cu ID-ul " + id + " nu exista");
+          }else {
+              System.out.println("Utilizator sters cu succes!");
+          }
+    }
+
+    private void handleShowAllUsers() {
+        System.out.println("Lista utilizatorilor: ");
+        for (User user : userService.getAllUsers()) {
             System.out.println(user);
         }
     }
 
-    private void handleAddUser() {
-        try {
-            System.out.println("Ce tip de utilizator? (1 = Persoana, 2 = Rata):");
-            int type = Integer.parseInt(scanner.nextLine());
-
-            System.out.print("Username: ");
-            String username = scanner.nextLine();
-
-            System.out.print("Email: ");
-            String email = scanner.nextLine();
-            emailValidator.validate(email);
-
-            System.out.print("Parola: ");
-            String password = scanner.nextLine();
-            passwordValidator.validate(password);
-
-            if (type == 1) {
-                System.out.print("Nume: ");
-                String nume = scanner.nextLine();
-                System.out.print("Prenume: ");
-                String prenume = scanner.nextLine();
-                System.out.print("Ocupatie: ");
-                String ocupatie = scanner.nextLine();
-
-                Persoana p = new Persoana(username, email, password, nume, prenume, new Date(), ocupatie);
-                network.addUser(p);
-                System.out.println("Persoana adaugata cu ID: " + p.getId());
-
-            } else if (type == 2) {
-                System.out.println("Tip Rata (1=FLYING, 2=SWIMMING, 3=FLYING_AND_SWIMMING):");
-                int tipNr = Integer.parseInt(scanner.nextLine());
-                TipRata tip = TipRata.SWIMMING;
-                if (tipNr == 1) tip = TipRata.FLYING;
-                else if (tipNr == 3) tip = TipRata.FLYING_AND_SWIMMING;
-
-                if(tipNr < 1 || tipNr > 3) {
-                    System.out.println("Tip Rata invalid");
-                    return;
-                }
-                System.out.print("Viteza: ");
-                double viteza = Double.parseDouble(scanner.nextLine());
-                positiveDoubleValidator.validate(viteza);
-
-                System.out.print("Rezistenta: ");
-                double rezistenta = Double.parseDouble(scanner.nextLine());
-                positiveDoubleValidator.validate(rezistenta);
-
-                Duck d = new Duck(username, email, password, tip, viteza, rezistenta);
-                network.addUser(d);
-                System.out.println("Rata adaugata cu ID: " + d.getId());
-
-            } else {
-                System.out.println("Tip invalid");
-            }
-        } catch (NumberFormatException e) {
-            System.out.println("Eroare de format: Ati introdus un numar invalid");
-        } catch (ValidationException e) {
-            System.out.println("Eroare de validare: " + e.getMessage());
-        }
-    }
-
-    private void handleRemoveUser() {
-        try {
-            System.out.print("Introduceti ID-ul utilizatorului de sters: ");
-            long id = Long.parseLong(scanner.nextLine());
-            network.removeUser(id);
-        } catch (NumberFormatException e) {
-            System.out.println("Eroare: ID invalid.");
-        }
-    }
-
     private void handleAddFriendship() {
-        try {
-            System.out.print("Introduceti ID-ul primului utilizator: ");
-            long id1 = Long.parseLong(scanner.nextLine());
-            System.out.print("Introduceti ID-ul celui de-al doilea utilizator: ");
-            long id2 = Long.parseLong(scanner.nextLine());
-            network.addFriendship(id1, id2);
-        } catch (NumberFormatException e) {
-            System.out.println("Eroare: ID invalid.");
+        System.out.println("Introdu ID-ul primului utilizator: ");
+        Long id1 = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu ID-ul celui de-al doilea utilizator: ");
+        Long id2 = Long.parseLong(scanner.nextLine());
+        friendshipService.addFriendship(id1, id2);
+        System.out.println("Prietenie adaugata cu succes!");
+    }
+
+    private void handleDeleteFriendship() {
+        System.out.println("Introdu ID-ul primului utilizator: ");
+        Long id1 = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu ID-ul celui de-al doilea utilizator: ");
+        Long id2 = Long.parseLong(scanner.nextLine());
+        friendshipService.removeFriendship(id1, id2);
+        System.out.println("Prietenie stearsa cu succes!");
+    }
+
+
+    private void handleShowAllFriendships() {
+        System.out.println("Lista prieteniilor: ");
+        friendshipService.getAllFriendships().forEach(System.out::println);
+    }
+
+    private void handleShowNumberOfCommunities() {
+        int numberOfCommunities = friendshipService.getNumberOfCommunities();
+        System.out.println("Numarul de comunitati din retea este: " + numberOfCommunities);
+    }
+
+    private void handleShowMostSociableCommunity() {
+        System.out.println("Comunitatea cea mai sociabila: ");
+        List<User> community =friendshipService.getMostSociableCommunity();
+        if (community == null || community.isEmpty()) {
+            System.out.println("Nu exista comunitati in retea.");
+        }
+        else {
+            community.forEach(user -> System.out.println("\t- "+ user.getUsername()));
         }
     }
 
-    private void handleRemoveFriendship() {
-        try {
-            System.out.print("Introduceti ID-ul primului utilizator: ");
-            long id1 = Long.parseLong(scanner.nextLine());
-            System.out.print("Introduceti ID-ul celui de-al doilea utilizator: ");
-            long id2 = Long.parseLong(scanner.nextLine());
-            network.removeFriendship(id1, id2);
-        } catch (NumberFormatException e) {
-            System.out.println("Eroare: ID invalid.");
+    private void handleSendMessage() {
+        System.out.println("Introdu ID-ul expeditorului: ");
+        Long fromId = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu ID-ul destinatarului: ");
+        Long toId = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu continutul mesajului: ");
+        String content = scanner.nextLine();
+        messageService.sendMessage(fromId, toId, content);
+        System.out.println("Mesaj trimis cu succes!");
+    }
+
+    private void handleShowConversation(){
+        System.out.println("Introdu ID-ul primului utilizator: ");
+        Long fromId = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu ID-ul celui de-al doilea utilizator: ");
+        Long toId = Long.parseLong(scanner.nextLine());
+
+        System.out.println("Conversatia dintre utilizatorii " + fromId + " si " + toId + ":");
+        List<Message> conversation = messageService.getConversation(fromId, toId);
+        if(conversation.isEmpty()){
+            System.out.println("Nu exista mesaje intre acesti utilizatori.");
+        }else {
+            for (Message message : conversation) {
+                System.out.println(message);
+            }
         }
     }
 
-    private void handleShowCommunityCount() {
-        int count = network.getNumarComunitati();
-        System.out.println("Numarul total de comunitati in retea este: " + count);
+    private void handleManageCards(){
+        while(true){
+            System.out.println("\n--- Meniu Gestionare Carduri ---");
+            System.out.println("1. Adauga Card");
+            System.out.println("2. Sterge Card");
+            System.out.println("3. Afiseaza toate Cardurile");
+            System.out.println("4. Adauga rata in card");
+            System.out.println("5. Elimina rata din card");
+            System.out.println("0. Revenire la meniul principal");
+            System.out.print("Alege o optiune: ");
+            System.out.println(">>>");
+
+            String comand = scanner.nextLine().trim();
+            try {
+                switch (comand) {
+                    case "1":
+                        handleAddCard();
+                        break;
+                    case "2":
+                        handleDeleteCard();
+                        break;
+                    case "3":
+                        handleShowAllCards();
+                        break;
+                    case "4":
+                        handleAddDuckToCard();
+                        break;
+                    case "5":
+                        handleRemoveDuckFromCard();
+                        break;
+                    case "0":
+                        return;
+                    default:
+                        System.out.println("Optiune invalida! Te rog incearca din nou.");
+                    }
+                } catch (Exception e) {
+                System.out.println("Eroare: " + e.getMessage());
+            }
+            System.out.println("Apasa Enter pentru a continua...");
+            scanner.nextLine();
+        }
     }
 
-    private void handleShowMostSociable() {
-        network.afiseazaCeaMaiSociabilaComunitate();
+    private void handleAddCard() {
+        System.out.println("Introdu numele cardului: ");
+        String numeCard = scanner.nextLine();
+        cardService.addCard(numeCard);
+        System.out.println("Card adaugat cu succes!");
     }
+    private void handleDeleteCard() {
+        System.out.println("Introdu ID-ul cardului de sters: ");
+        Long cardId = Long.parseLong(scanner.nextLine());
+        cardService.deteleCard(cardId);
+        System.out.println("Card sters cu succes!");
+    }
+
+    private void handleShowAllCards() {
+        System.out.println("Lista cardurilor: ");
+        for(Card card : cardService.getAllCards()){
+            System.out.println("\nCard: " + card.getNumeCard() + " (ID: " + card.getId() + ")");
+            Tuple<Double,Double> performantaMedie = cardService.getPerformantaMedie(card.getId());
+            System.out.println("Performanta medie - Viteza: " + performantaMedie.getE1()+", Rezistenta: " + performantaMedie.getE2());
+            System.out.println("Ratele din card:");
+            List<Duck> members = cardService.getCardMembers(card.getId());
+            if(members.isEmpty()){
+                System.out.println("\t(Nu exista rate in acest card)");
+            }else {
+                members.forEach(duck -> System.out.println("\t- " + duck.getUsername() + " (ID: " + duck.getId() + ")"));
+            }
+        }
+    }
+
+    private void handleAddDuckToCard() {
+        System.out.println("Introdu ID-ul cardului: ");
+        Long cardId = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu ID-ul ratei: ");
+        Long duckId = Long.parseLong(scanner.nextLine());
+        cardService.addDuckToCard(cardId, duckId);
+        System.out.println("Rata adaugata in card cu succes!");
+    }
+    private void handleRemoveDuckFromCard() {
+        System.out.println("Introdu ID-ul ratei de eliminat din card: ");
+        Long duckId = Long.parseLong(scanner.nextLine());
+        cardService.removeDuckFromCard(duckId);
+        System.out.println("Rata eliminata din card cu succes!");
+    }
+
+
+    private void handleManageEvents() {
+        while (true) {
+            System.out.println("\n--- Meniu Gestionare Evenimente ---");
+            System.out.println("1. Creaza Eveniment (GENERIC/RACE)");
+            System.out.println("2. Afiseaza toate Evenimentele");
+            System.out.println("3. Aboneaza Utilizator la Eveniment");
+            System.out.println("4. Dezaboneaza Utilizator de la Eveniment");
+            System.out.println("5. Porneste Eveniment(simulare)");
+            System.out.println("0. Revenire la meniul principal");
+            System.out.print("Alege o optiune: ");
+            System.out.println(">>>");
+
+            String comand = scanner.nextLine().trim();
+            try {
+                switch (comand) {
+                    case "1":
+                        handleAddEvent();
+                        break;
+                    case "2":
+                        handleListAllEvents();
+                        break;
+                    case "3":
+                        handleRegisterUserToEvent();
+                        break;
+                    case "4":
+                        handleUnregisterUserFromEvent();
+                        break;
+                    case "5":
+                        handleRunRace();
+                        break;
+                    case "0":
+                        return;
+                    default:
+                        System.out.println("Optiune invalida! Te rog incearca din nou.");
+                }
+            } catch (Exception e) {
+                System.out.println("Eroare: " + e.getMessage());
+            }
+            System.out.println("Apasa Enter pentru a continua...");
+            scanner.nextLine();
+        }
+    }
+
+    private void handleAddEvent() {
+        System.out.println("Tip (G- Generic / R- Race):");
+        String type = scanner.nextLine().trim().toUpperCase();
+        System.out.println("Nume Eveniment: ");
+        String numeEvent = scanner.nextLine();
+        System.out.println("Descriere Eveniment: ");
+        String descriere = scanner.nextLine();
+        if(type.equals("G")){
+            eventService.createEvent("GENERIC",numeEvent,descriere);
+            System.out.println("Eveniment generic creat cu succes!");
+        }else if(type.equals("R")){
+            System.out.println("Numar de balize:");
+            int numarBalize = Integer.parseInt(scanner.nextLine());
+            eventService.createEvent("RACE",numeEvent,descriere,numarBalize);
+            System.out.println("Cursa creata cu succes!");
+        }
+        else{
+            System.out.println("Tip invalid!");
+        }
+    }
+
+    private void handleListAllEvents(){
+        System.out.println("Lista evenimentelor: ");
+        eventService.getAllEvents().forEach(System.out::println);
+    }
+
+    private void handleRegisterUserToEvent(){
+        System.out.println("Introdu ID-ul utilizatorului: ");
+        Long userId = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu ID-ul evenimentului: ");
+        Long eventId = Long.parseLong(scanner.nextLine());
+        eventService.subscribeUserToEvent(userId,eventId);
+        System.out.println("Utilizatorul a fost abonat la eveniment cu succes!");
+    }
+
+    private void handleUnregisterUserFromEvent(){
+        System.out.println("Introdu ID-ul utilizatorului: ");
+        Long userId = Long.parseLong(scanner.nextLine());
+        System.out.println("Introdu ID-ul evenimentului: ");
+        Long eventId = Long.parseLong(scanner.nextLine());
+        eventService.unsubscribeUserFromEvent(userId,eventId);
+        System.out.println("Utilizatorul a fost dezabonat de la eveniment cu succes!");
+    }
+
+    private void handleRunRace(){
+        System.out.println("Introdu ID-ul cursei: ");
+        Long eventId = Long.parseLong(scanner.nextLine());
+        Event event= eventService.findEventById(eventId);
+        if(!(event instanceof RaceEvent)) {
+            System.out.println("Evenimentul cu ID-ul " + eventId + " nu este o cursa!");
+            return;
+        }
+        RaceEvent race = (RaceEvent) event;
+
+        System.out.println("Alegeti cardul de participanti:");
+        handleShowAllCards();
+        Long cardId = Long.parseLong(scanner.nextLine());
+        List<Duck> participants = cardService.getCardMembers(cardId);
+        if (participants.isEmpty()) {
+            System.out.println("Acest card nu are membri, cursa nu poate incepe.");
+            return;
+        }
+
+        System.out.println("Introduceti distantele balizelor (separate prin spatiu):");
+        String[] distStrings = scanner.nextLine().trim().split("\\s+");
+        List<Double> buoyDistances = new ArrayList<>();
+        for (String s : distStrings) {
+            buoyDistances.add(Double.parseDouble(s));
+        }
+
+        // Rulam cursa
+        List<RaceResult> results = race.runRace(participants, buoyDistances);
+
+        // Afisam rezultatele
+        if (results.isEmpty()) {
+            System.out.println("Cursa nu a putut fi finalizata.");
+        } else {
+            System.out.println("--- Rezultate Cursa ---");
+            results.forEach(System.out::println);
+        }
+
+    }
+
 }

@@ -4,21 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class User {
-    private static long idCounter = 0;
+public abstract class User extends Entity<Long> {
 
-    protected long id;
-    protected String username;
-    protected String email;
-    protected String password;
-    //protected List<User> prieteni;
+    private String username;
+    private String email;
+    private String password;
+    private List<User> friends;
 
     public User(String username, String email, String password) {
-        this.id = ++idCounter;
         this.username = username;
         this.email = email;
         this.password = password;
-      //  this.prieteni = new ArrayList<>();
+        this.friends = new ArrayList<>();
     }
 
     public void login() {
@@ -29,44 +26,55 @@ public abstract class User {
         System.out.println(username + " s-a delogat.");
     }
 
-    // Metode pentru gestiunea prietenilor
-//    public void addPrieten(User prieten) {
-//        if (!this.prieteni.contains(prieten)) {
-//            this.prieteni.add(prieten);
-//        }
-//    }
-//
-//    public void removePrieten(User prieten) {
-//        this.prieteni.remove(prieten);
-//    }
-
-    public long getId() {
-        return id;
-    }
-
     public String getUsername() {
         return username;
     }
-//
-//    public List<User> getPrieteni() {
-//        return prieteni;
-//    }
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    public String getEmail() {
+        return email;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public String getPassword() {
+        return password;
+    }
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    public List<User> getPrieteni() {
+        return friends;
+    }
+    public void addFriend(User user) {
+       if(!friends.contains(user))
+           friends.add(user);
+    }
+
+    public void removeFriend(User user) {
+        friends.remove(user);
+    }
+
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
-        return id == user.id;
+        return Objects.equals(username, user.username) &&
+               Objects.equals(email, user.email);
     }
-
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(username, email);
     }
-
     @Override
     public String toString() {
-        return username + " (ID: " + id + ")";
+        return " User{" +
+                "id= " + getId() +
+                ", username='" + username + '\'' +
+                ", email='" + email + '\'' +
+                '}';
     }
 }

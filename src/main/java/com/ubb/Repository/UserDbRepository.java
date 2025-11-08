@@ -1,0 +1,148 @@
+package com.ubb.Repository;
+
+import com.ubb.Domain.Duck;
+import com.ubb.Domain.Persoana;
+import com.ubb.Domain.TipRata;
+import com.ubb.Domain.User;
+import com.ubb.Validators.Validator;
+
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+
+public class UserDbRepository implements Repository<Long,User>{
+    private final String url;
+    private final String username;
+    private final String password;
+    private final Validator<User> validator;
+    public UserDbRepository(String url, String username, String password, Validator<User> validator) {
+        this.url = url;
+        this.username = username;
+        this.password = password;
+        this.validator = validator;
+    }
+
+    private User exactEntity(ResultSet rs) throws SQLException {
+        Long id = rs.getLong("id");
+        String userType = rs.getString("user_type");
+        String username = rs.getString("username");
+        String email = rs.getString("email");
+        String password = rs.getString("password");
+
+        User user;
+        if (userType.equals("Persoana")) {
+            String nume = rs.getString("nume");
+            String prenume = rs.getString("prenume");
+            LocalDate dataNasterii = rs.getDate("data_nasterii").toLocalDate();
+            String ocupatie = rs.getString("ocupatie");
+            int nivelEmpatie = rs.getInt("nivel_empatie");
+            user = new Persoana(username,email,password,nume,prenume,dataNasterii,ocupatie,nivelEmpatie);
+
+        } else if (userType.equals("Duck")) {
+            TipRata tipRata = TipRata.valueOf(rs.getString("tip_rata"));
+            double viteza = rs.getDouble("viteza");
+            double rezistenta = rs.getDouble("rezistenta");
+            long cardIdLong = rs.getLong("card_id");
+            Long cardId = rs.wasNull() ? null : cardIdLong;
+            user = new Duck(username,email,password,tipRata,viteza,rezistenta);
+            ((Duck) user).setCardId(cardId);
+        }else{
+            throw new SQLException("Unknown user type: " + userType);
+        }
+        user.setId(id);
+        return user;
+    }
+
+
+
+
+    @Override
+    public User findOne(Long id) {
+        if(id==null){
+            throw new IllegalArgumentException("ID-ul nu poate fi null");
+        }
+        String sql = "SELECT * FROM users WHERE id = ?";
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+            preparedStatement.setLong(1, id);
+            try (ResultSet resultSet = preparedStatement.executeQuery()){
+                if (resultSet.next()) {
+                    return exactEntity(resultSet);
+                } else {
+                    return null;
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return  null;
+    }
+
+    @Override
+    public Iterable<User> findAll() {
+        Set<User> users = new HashSet<>();
+        String sql = "SELECT * FROM users";
+        try(Connection connection = DriverManager.getConnection(url,username,password);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            ResultSet resultSet = preparedStatement.executeQuery()) {
+            while (resultSet.next()) {
+                users.add(exactEntity(resultSet));
+            }
+
+        }catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return users;
+    }
+
+    @Override
+    public User save(User entity) {
+        validator.validate(entity);
+        String sql="";
+        if(entity instanceof Persoana){
+            sql = " INSERT INTO users (user_type,username, email,password,nume,prenume,data_nasterii,ocupatie,nivel_empatie)" +
+                    "VALUES ('PERSOANA',?,?,?,?,?,?,?) RETURNING id";
+        }
+        else if(entity instanceof Duck){
+            sql = " INSERT INTO users (user_type,username, email,password,tip_rata,viteza,rezistenta,card_id)" +
+                    "VALUES ('DUCK',?,?,?,?,?,?,?) RETURNING id";
+        }
+
+        try(Connection connection = DriverManager.getConnection(url,username,password);
+            PreparedStatement ps= connection.prepareStatement(sql)){
+            ps.setString(1, entity.getUsername());
+            ps.setString(2, entity.getEmail());
+            ps.setString(3, entity.getPassword());
+
+            if(entity instanceof Persoana){
+                Persoana persoana = (Persoana) entity;
+                ps.setString(4, persoana.getNume());
+                ps.setString(5, persoana.getPrenume());
+            }else if(entity instanceof Duck){
+
+            }
+
+
+
+
+        }catch (SQLException e) {
+            if(e.getSQLState().equals("23505")) {//cod de eroare PostgreSQL pentru unique_violation
+                return entity; //Semnalam ca entitatea exista
+            }
+            e.printStackTrace();
+        }
+        return entity;
+    }
+
+    @Override
+    public User delete(Long aLong) {
+        return null;
+    }
+
+    @Override
+    public User update(User entity) {
+        return null;
+    }
+}

@@ -1,24 +1,57 @@
 package com.ubb;
 
-import com.ubb.Repository.FriendshipRepository;
-import com.ubb.Repository.UserRepository;
-import com.ubb.Repository.InMemoryFriendshipRepository;
-import com.ubb.Repository.InMemoryUserRepository;
-import com.ubb.Service.DuckSocialNetwork;
-import com.ubb.Service.NetworkService;
+import com.ubb.Factory.EventFactory;
+import com.ubb.Repository.*;
+import com.ubb.Service.*;
 import com.ubb.UI.ConsoleUI;
+import com.ubb.Validators.*;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        UserRepository userRepo = new InMemoryUserRepository();
-        FriendshipRepository friendRepo = new InMemoryFriendshipRepository();
+        //Numele fisierelor de date
+        String usersFile = "data/users.csv";
+        String cardsFile = "data/cards.csv";
+        String eventsFile = "data/events.csv";
+        String friendshipsFile = "data/friendships.csv";
+        String messagesFile = "data/messages.csv";
 
-        NetworkService networkService = new DuckSocialNetwork(userRepo, friendRepo);
 
-        ConsoleUI ui = new ConsoleUI(networkService);
+        // Validatori
+        UserValidator userValidator = new UserValidator();
+        FriendshipValidator friendshipValidator = new FriendshipValidator();
+        CardValidator cardValidator = new CardValidator();
+        EventValidator eventValidator = new EventValidator();
+        MessageValidator messageValidator = new MessageValidator();
 
-        ui.run();
+
+        // Initializare repo
+        UserFileRepository userRepo = new UserFileRepository(usersFile, userValidator);
+        FriendshipFileRepository friendshipRepo = new FriendshipFileRepository(friendshipsFile, friendshipValidator);
+        CardFileRepository cardRepo = new CardFileRepository(cardValidator, cardsFile);
+        EventFileRepositoru eventRepo = new EventFileRepositoru(eventValidator, eventsFile);
+        MessageFileRepository messageRepo = new MessageFileRepository(messagesFile, messageValidator);
+
+
+        //Initializare Factory
+        EventFactory eventFactory = EventFactory.getInstance();
+
+
+        //Initializare Service
+        UserService userService = new UserService(userRepo,messageRepo,friendshipRepo);
+        FriendshipService friendshipService = new FriendshipService(userRepo,friendshipRepo);
+        CardService cardService = new CardService(cardRepo,userRepo);
+        MessageService messageService = new MessageService(messageRepo,userRepo);
+        EventService eventService = new EventService(eventRepo,userRepo,eventFactory);
+
+
+        // Initializare UI
+        ConsoleUI consoleUI = new ConsoleUI(userService,friendshipService,cardService,messageService,eventService);
+        consoleUI.run();
+
+
+        System.out.println("Stop");
+
     }
 }
