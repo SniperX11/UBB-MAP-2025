@@ -1,11 +1,11 @@
-package com.ubb.Repository;
+package com.ubb.Repository.FileRepo;
 
 import com.ubb.Domain.Card;
 import com.ubb.Validators.Validator;
 
 import java.util.List;
 
-public class CardFileRepository extends AbstractFileRepository<Long, Card>{
+public class CardFileRepository extends AbstractFileRepository<Long, Card> {
 
     public CardFileRepository(Validator<Card> validator, String fileName) {
         super(fileName, validator);

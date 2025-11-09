@@ -1,4 +1,4 @@
-package com.ubb.Repository;
+package com.ubb.Repository.FileRepo;
 
 import com.ubb.Domain.Friendship;
 import com.ubb.Domain.Tuple;
@@ -7,7 +7,7 @@ import com.ubb.Validators.Validator;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class FriendshipFileRepository extends  AbstractFileRepository<Tuple<Long,Long>, Friendship> {
+public class FriendshipFileRepository extends AbstractFileRepository<Tuple<Long,Long>, Friendship> {
     public FriendshipFileRepository( String fileName, Validator<Friendship> validator) {
         super(fileName, validator);
     }

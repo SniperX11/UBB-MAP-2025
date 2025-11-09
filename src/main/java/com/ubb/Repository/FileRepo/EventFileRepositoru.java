@@ -1,4 +1,4 @@
-package com.ubb.Repository;
+package com.ubb.Repository.FileRepo;
 
 import com.ubb.Domain.Event;
 import com.ubb.Domain.RaceEvent;
@@ -10,9 +10,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.Map;
-public class EventFileRepositoru extends AbstractFileRepository<Long, Event>{
+
+public class EventFileRepositoru extends AbstractFileRepository<Long, Event> {
     public EventFileRepositoru(Validator<Event> validator, String fileName) {
         super(fileName, validator);
     }

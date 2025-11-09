@@ -1,13 +1,14 @@
-package com.ubb.Repository;
+package com.ubb.Repository.FileRepo;
 
 import com.ubb.Domain.Entity;
+import com.ubb.Repository.InMemoryRepository;
 import com.ubb.Validators.Validator;
 
 import java.io.*;
 import java.util.List;
 import java.util.Arrays;
 
-public abstract class AbstractFileRepository<ID, E extends Entity<ID>> extends InMemoryRepository<ID, E>{
+public abstract class AbstractFileRepository<ID, E extends Entity<ID>> extends InMemoryRepository<ID, E> {
     String filename;
     public AbstractFileRepository(String filename,Validator<E> validator) {
         super(validator);

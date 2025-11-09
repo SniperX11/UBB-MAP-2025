@@ -1,9 +1,10 @@
-package com.ubb.Repository;
+package com.ubb.Repository.DB_Repo;
 
 import com.ubb.Domain.Duck;
 import com.ubb.Domain.Persoana;
 import com.ubb.Domain.TipRata;
 import com.ubb.Domain.User;
+import com.ubb.Repository.Repository;
 import com.ubb.Validators.Validator;
 
 import java.sql.*;
@@ -11,7 +12,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-public class UserDbRepository implements Repository<Long,User>{
+public class UserDbRepository implements Repository<Long,User> {
     private final String url;
     private final String username;
     private final String password;
@@ -120,11 +121,28 @@ public class UserDbRepository implements Repository<Long,User>{
                 Persoana persoana = (Persoana) entity;
                 ps.setString(4, persoana.getNume());
                 ps.setString(5, persoana.getPrenume());
+                ps.setDate(6,Date.valueOf(persoana.getDataNasterii()));
+                ps.setString(7, persoana.getOcupatie());
+                ps.setInt(8,persoana.getNivelEmpatie());
             }else if(entity instanceof Duck){
-
+                Duck duck = (Duck) entity;
+                ps.setString(4, duck.getTipRata().toString());
+                ps.setDouble(5, duck.getViteza());
+                ps.setDouble(6, duck.getRezistenta());
+                if(duck.getCardId()!=null){
+                    ps.setLong(7, duck.getCardId());
+                }else {
+                    ps.setNull(7, Types.NULL);
+                }
             }
 
-
+            try (ResultSet resultSet = ps.executeQuery()){
+                if(resultSet.next()) {
+                    Long newId = resultSet.getLong("id");
+                    entity.setId(newId);
+                    return null; //Salvat cu succces
+                }
+            }
 
 
         }catch (SQLException e) {
@@ -137,12 +155,73 @@ public class UserDbRepository implements Repository<Long,User>{
     }
 
     @Override
-    public User delete(Long aLong) {
+    public User delete(Long id) {
+        if(id==null){
+            throw new IllegalArgumentException("ID-ul nu poate fi null");
+        }
+
+        User user =findOne(id);
+        if(user==null){
+            return null;//Nu exista
+        }
+
+        String sql = "DELETE FROM users WHERE id = ?";
+        try (Connection connection = DriverManager.getConnection(url,username,password);
+        PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setLong(1, id);
+            int rowsAffected = ps.executeUpdate();
+            return (rowsAffected > 0) ? user : null;
+        }catch (SQLException e) {
+            e.printStackTrace();
+        }
         return null;
     }
 
     @Override
     public User update(User entity) {
-        return null;
+        validator.validate(entity);
+        String sql = "";
+        if (entity instanceof Persoana) {
+            sql = "UPDATE users SET username = ?, email = ?, password = ?, nume = ?, prenume = ?, " +
+                    "data_nasterii = ?, ocupatie = ?, nivel_empatie = ? WHERE id = ?";
+        } else if (entity instanceof Duck) {
+            sql = "UPDATE users SET username = ?, email = ?, password = ?, tip_rata = ?, viteza = ?, " +
+                    "rezistenta = ?, card_id = ? WHERE id = ?";
+        }
+
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, entity.getUsername());
+            ps.setString(2, entity.getEmail());
+            ps.setString(3, entity.getPassword());
+
+            if (entity instanceof Persoana) {
+                Persoana p = (Persoana) entity;
+                ps.setString(4, p.getNume());
+                ps.setString(5, p.getPrenume());
+                ps.setDate(6, Date.valueOf(p.getDataNasterii()));
+                ps.setString(7, p.getOcupatie());
+                ps.setInt(8, p.getNivelEmpatie());
+                ps.setLong(9, entity.getId());
+            } else if (entity instanceof Duck) {
+                Duck d = (Duck) entity;
+                ps.setString(4, d.getTipRata().toString());
+                ps.setDouble(5, d.getViteza());
+                ps.setDouble(6, d.getRezistenta());
+                if (d.getCardId() != null) {
+                    ps.setLong(7, d.getCardId());
+                } else {
+                    ps.setNull(7, Types.BIGINT);
+                }
+                ps.setLong(8, entity.getId());
+            }
+
+            int rowsAffected = ps.executeUpdate();
+            return (rowsAffected > 0) ? null : entity; // null daca a reusit, entitatea daca nu
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return entity;
     }
 }

@@ -1,4 +1,4 @@
-package com.ubb.Repository;
+package com.ubb.Repository.FileRepo;
 
 import com.ubb.Domain.Message;
 import com.ubb.Validators.Validator;
