@@ -32,7 +32,7 @@ public class UserDbRepository implements Repository<Long,User> {
         String password = rs.getString("password");
 
         User user;
-        if (userType.equals("Persoana")) {
+        if ("PERSOANA".equals(userType)) {
             String nume = rs.getString("nume");
             String prenume = rs.getString("prenume");
             LocalDate dataNasterii = rs.getDate("data_nasterii").toLocalDate();
@@ -40,7 +40,7 @@ public class UserDbRepository implements Repository<Long,User> {
             int nivelEmpatie = rs.getInt("nivel_empatie");
             user = new Persoana(username,email,password,nume,prenume,dataNasterii,ocupatie,nivelEmpatie);
 
-        } else if (userType.equals("Duck")) {
+        } else if ("DUCK".equals(userType)) {
             TipRata tipRata = TipRata.valueOf(rs.getString("tip_rata"));
             double viteza = rs.getDouble("viteza");
             double rezistenta = rs.getDouble("rezistenta");
@@ -104,7 +104,7 @@ public class UserDbRepository implements Repository<Long,User> {
         String sql="";
         if(entity instanceof Persoana){
             sql = " INSERT INTO users (user_type,username, email,password,nume,prenume,data_nasterii,ocupatie,nivel_empatie)" +
-                    "VALUES ('PERSOANA',?,?,?,?,?,?,?) RETURNING id";
+                    "VALUES ('PERSOANA',?,?,?,?,?,?,?,?) RETURNING id";
         }
         else if(entity instanceof Duck){
             sql = " INSERT INTO users (user_type,username, email,password,tip_rata,viteza,rezistenta,card_id)" +

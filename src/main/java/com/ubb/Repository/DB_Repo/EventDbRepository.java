@@ -66,7 +66,7 @@ public class EventDbRepository implements Repository<Long,Event> {
 
     private Event extractEntity(ResultSet rs, Connection connection) throws SQLException {
         Long id = rs.getLong("id");
-        String eventType = rs.getString("event_type");
+        String eventType = rs.getString("event_type").trim();
         String name = rs.getString("name");
         String description = rs.getString("description");
         LocalDateTime createdTime = rs.getTimestamp("created_time").toLocalDateTime();
@@ -78,8 +78,10 @@ public class EventDbRepository implements Repository<Long,Event> {
         if ("RACE".equals(eventType)) {
             int buoys = rs.getInt("number_of_buoys");
             event = new RaceEvent(name, description, createdTime, subscribers, buoys);
-        } else {
+        } else if ("GENERIC".equals(eventType)) {
             event = new Event(name, description, createdTime, subscribers);
+        }else{
+            throw new SQLException("Tip de eveniment necunoscut în baza de date: '" + eventType + "'");
         }
         event.setId(id);
         return event;

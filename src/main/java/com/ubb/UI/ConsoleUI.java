@@ -396,7 +396,7 @@ public class ConsoleUI {
         Long userId = Long.parseLong(scanner.nextLine());
         System.out.println("Introdu ID-ul evenimentului: ");
         Long eventId = Long.parseLong(scanner.nextLine());
-        eventService.subscribeUserToEvent(userId,eventId);
+        eventService.subscribeUserToEvent(eventId,userId);
         System.out.println("Utilizatorul a fost abonat la eveniment cu succes!");
     }
 
@@ -405,7 +405,7 @@ public class ConsoleUI {
         Long userId = Long.parseLong(scanner.nextLine());
         System.out.println("Introdu ID-ul evenimentului: ");
         Long eventId = Long.parseLong(scanner.nextLine());
-        eventService.unsubscribeUserFromEvent(userId,eventId);
+        eventService.unsubscribeUserFromEvent(eventId,userId);
         System.out.println("Utilizatorul a fost dezabonat de la eveniment cu succes!");
     }
 
