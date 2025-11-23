@@ -445,7 +445,8 @@ public class ConsoleUI {
             System.out.println("--- Rezultate Cursa ---");
             results.forEach(System.out::println);
         }
+        // Trimitem notificari tuturor user care sunt abonati la cursa
+
 
     }
-
 }

@@ -47,6 +47,9 @@ public class RaceEvent extends Event {
             return new ArrayList<>();
         }
 
+        this.notifySubscribers(new EventNotification(this, null, "Cursa '" + getName() + "' a inceput! Participanti: " + selectedDucks.size()));
+
+
         List<RaceResult> results = new ArrayList<>();
         int lane = 1;
 

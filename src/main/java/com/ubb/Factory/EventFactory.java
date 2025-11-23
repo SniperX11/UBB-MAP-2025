@@ -17,7 +17,6 @@ public class EventFactory {
         }
         return instance;
     }
-
     public Event createEvent(String type , String name , String Description, Object... args) {
         switch (type.toUpperCase()) {
             case "GENERIC":

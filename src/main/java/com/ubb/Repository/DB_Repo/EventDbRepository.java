@@ -195,7 +195,7 @@ public class EventDbRepository implements Repository<Long,Event> {
         }
 
         // Tabelul event_subscribers va fi sters automat (ON DELETE CASCADE)
-        // Trebuie să stergem doar din events
+        // Trebuie sa stergem doar din events
         String sql = "DELETE FROM events WHERE id = ?";
         try (Connection connection = DriverManager.getConnection(url, username, password);
              PreparedStatement ps = connection.prepareStatement(sql)) {

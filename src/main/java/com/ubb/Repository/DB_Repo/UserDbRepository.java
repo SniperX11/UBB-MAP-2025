@@ -144,7 +144,6 @@ public class UserDbRepository implements Repository<Long,User> {
                 }
             }
 
-
         }catch (SQLException e) {
             if(e.getSQLState().equals("23505")) {//cod de eroare PostgreSQL pentru unique_violation
                 return entity; //Semnalam ca entitatea exista
@@ -160,9 +159,10 @@ public class UserDbRepository implements Repository<Long,User> {
             throw new IllegalArgumentException("ID-ul nu poate fi null");
         }
 
-        User user =findOne(id);
+        User user = findOne(id);
+
         if(user==null){
-            return null;//Nu exista
+            return null;
         }
 
         String sql = "DELETE FROM users WHERE id = ?";
@@ -180,6 +180,7 @@ public class UserDbRepository implements Repository<Long,User> {
     @Override
     public User update(User entity) {
         validator.validate(entity);
+
         String sql = "";
         if (entity instanceof Persoana) {
             sql = "UPDATE users SET username = ?, email = ?, password = ?, nume = ?, prenume = ?, " +

@@ -33,9 +33,10 @@ public class Main {
 //        EventFileRepositoru eventRepo = new EventFileRepositoru(eventValidator, eventsFile);
 //        MessageFileRepository messageRepo = new MessageFileRepository(messagesFile, messageValidator);
 
+        Password Password = new Password();
         final String url = "jdbc:postgresql://localhost:5432/DuckSocialNetwork";
         final String dbUser = "postgres";
-        final String dbPass = "Ramona1974";
+        final String dbPass = Password.getPassword();
 
         Repository<Long, User> userRepo = new UserDbRepository(url,dbUser,dbPass,userValidator);
         Repository<Tuple<Long,Long>, Friendship> friendshipRepo = new FriendshipDbRepository(url,dbUser,dbPass,friendshipValidator);
@@ -59,7 +60,6 @@ public class Main {
         // Initializare UI
         ConsoleUI consoleUI = new ConsoleUI(userService,friendshipService,cardService,messageService,eventService);
         consoleUI.run();
-
 
         System.out.println("Stop");
 
