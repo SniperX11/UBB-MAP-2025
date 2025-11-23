@@ -43,6 +43,17 @@ public class Event extends Entity<Long>{
         return subscribers;
     }
 
+
+    public void start() {
+        System.out.println("Se initiaza evenimentul: " + name);
+        notifySubscribers(new EventNotification(
+                this,
+                null,
+                "🔔 Evenimentul '" + this.getName() + "' a inceput!"
+        ));
+    }
+
+
     //Logica Observer Pattern
 
     public void subscribe(User user){

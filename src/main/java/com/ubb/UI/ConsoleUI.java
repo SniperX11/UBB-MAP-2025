@@ -6,6 +6,7 @@ import com.ubb.Service.*;
 import java.sql.SQLOutput;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -409,19 +410,78 @@ public class ConsoleUI {
         System.out.println("Utilizatorul a fost dezabonat de la eveniment cu succes!");
     }
 
-    private void handleRunRace(){
-        System.out.println("Introdu ID-ul cursei: ");
-        Long eventId = Long.parseLong(scanner.nextLine());
-        Event event= eventService.findEventById(eventId);
-        if(!(event instanceof RaceEvent)) {
-            System.out.println("Evenimentul cu ID-ul " + eventId + " nu este o cursa!");
+//    private void handleRunRace(){
+//        System.out.println("Introdu ID-ul cursei: ");
+//        Long eventId = Long.parseLong(scanner.nextLine());
+//        Event event= eventService.findEventById(eventId);
+//        if(!(event instanceof RaceEvent)) {
+//            System.out.println("Evenimentul cu ID-ul " + eventId + " nu este o cursa.");
+//        }else {
+//            RaceEvent race = (RaceEvent) event;
+//
+//            System.out.println("Alegeti cardul de participanti:");
+//            handleShowAllCards();
+//            Long cardId = Long.parseLong(scanner.nextLine());
+//            List<Duck> participants = cardService.getCardMembers(cardId);
+//            if (participants.isEmpty()) {
+//                System.out.println("Acest card nu are membri, cursa nu poate incepe.");
+//                return;
+//            }
+//
+//            System.out.println("Introduceti distantele balizelor (separate prin spatiu):");
+//            String[] distStrings = scanner.nextLine().trim().split("\\s+");
+//            List<Double> buoyDistances = new ArrayList<>();
+//            for (String s : distStrings) {
+//                buoyDistances.add(Double.parseDouble(s));
+//            }
+//
+//            // Rulam cursa
+//            List<RaceResult> results = race.runRace(participants, buoyDistances);
+//
+//            // Afisam rezultatele
+//            if (results.isEmpty()) {
+//                System.out.println("Cursa nu a putut fi finalizata.");
+//            } else {
+//                System.out.println("--- Rezultate Cursa ---");
+//                results.forEach(System.out::println);
+//            }
+//            // Trimitem notificari tuturor user care sunt abonati la cursa
+//        }
+//    }
+    private void handleRunRace() {
+        System.out.println("\n--- Start Eveniment ---");
+        System.out.println("Alegeti evenimentul pe care doriti sa il porniti:");
+        eventService.getAllEvents().forEach(System.out::println);
+
+        Long eventId = readLong("ID Eveniment: ");
+        Event event = eventService.findEventById(eventId);
+
+        if (event == null) {
+            System.out.println("Evenimentul nu exista!");
             return;
         }
-        RaceEvent race = (RaceEvent) event;
 
-        System.out.println("Alegeti cardul de participanti:");
-        handleShowAllCards();
-        Long cardId = Long.parseLong(scanner.nextLine());
+        if (event instanceof RaceEvent) {
+            handleRaceEvent((RaceEvent) event);
+        } else {
+            handleGenericEvent(event);
+        }
+    }
+
+    private void handleGenericEvent(Event event) {
+        System.out.println("Pornire eveniment generic...");
+        event.start();
+        System.out.println("Evenimentul a fost marcat ca inceput.");
+    }
+
+    private void handleRaceEvent(RaceEvent race) {
+        System.out.println("--- Configurare Cursa 'Natatie' ---");
+        System.out.println("Alegeti cârdul de participanti:");
+
+        Iterable<Card> cards = cardService.getAllCards();
+        cards.forEach(System.out::println);
+
+        Long cardId = readLong("ID Card: ");
         List<Duck> participants = cardService.getCardMembers(cardId);
         if (participants.isEmpty()) {
             System.out.println("Acest card nu are membri, cursa nu poate incepe.");
@@ -429,24 +489,79 @@ public class ConsoleUI {
         }
 
         System.out.println("Introduceti distantele balizelor (separate prin spatiu):");
-        String[] distStrings = scanner.nextLine().trim().split("\\s+");
+        String[] distStrings = readString("Distante: ").split(" ");
         List<Double> buoyDistances = new ArrayList<>();
         for (String s : distStrings) {
-            buoyDistances.add(Double.parseDouble(s));
+            try {
+                buoyDistances.add(Double.parseDouble(s));
+            } catch (NumberFormatException e) {
+                System.out.println("'" + s + "' nu este o distanta valida. Se ignora.");
+            }
+        }
+        if (buoyDistances.isEmpty()) {
+            System.out.println("Nu ati introdus nicio distanta valida. Anulare.");
+            return;
         }
 
         // Rulam cursa
         List<RaceResult> results = race.runRace(participants, buoyDistances);
 
-        // Afisam rezultatele
         if (results.isEmpty()) {
-            System.out.println("Cursa nu a putut fi finalizata.");
+            System.out.println("Cursa nu a putut fi finalizata (posibil nu exista rate inotatoare in card).");
         } else {
             System.out.println("--- Rezultate Cursa ---");
             results.forEach(System.out::println);
         }
-        // Trimitem notificari tuturor user care sunt abonati la cursa
+    }
+    private int readInt(String prompt) {
+        while (true) {
+            try {
+                System.out.print(prompt);
+                String line = scanner.nextLine();
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Input invalid! Va rugam introduceti un numar intreg.");
+            }
+        }
+    }
 
+    private Long readLong(String prompt) {
+        while (true) {
+            try {
+                System.out.print(prompt);
+                String line = scanner.nextLine();
+                return Long.parseLong(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Input invalid! Va rugam introduceti un numar.");
+            }
+        }
+    }
 
+    private double readDouble(String prompt) {
+        while (true) {
+            try {
+                System.out.print(prompt);
+                String line = scanner.nextLine();
+                return Double.parseDouble(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Input invalid!");
+            }
+        }
+    }
+
+    private String readString(String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine();
+    }
+
+    private LocalDate readDate(String prompt) {
+        while (true) {
+            try {
+                System.out.print(prompt);
+                return LocalDate.parse(scanner.nextLine());
+            } catch (DateTimeParseException e) {
+                System.out.println("Format invalid! YYYY-MM-DD.");
+            }
+        }
     }
 }

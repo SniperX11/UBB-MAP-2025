@@ -56,7 +56,6 @@ public class Main {
         MessageService messageService = new MessageService(messageRepo,userRepo);
         EventService eventService = new EventService(eventRepo,userRepo,eventFactory);
 
-
         // Initializare UI
         ConsoleUI consoleUI = new ConsoleUI(userService,friendshipService,cardService,messageService,eventService);
         consoleUI.run();

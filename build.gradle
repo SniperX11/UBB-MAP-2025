@@ -1,5 +1,7 @@
 plugins {
     id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.0.13' // Plugin JavaFX
 }
 
 group = 'com.ubb'
@@ -8,11 +10,19 @@ version = '1.0-SNAPSHOT'
 repositories {
     mavenCentral()
 }
-
+javafx {
+    version = "17.0.1" // versiunea de JDK
+    modules = [ 'javafx.controls', 'javafx.fxml' ] // Modulele necesare
+}
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     implementation("org.postgresql:postgresql:42.7.8")  // PostgreSQL JDBC Driver
+}
+
+
+application {
+    mainClass = 'com.ubb.Launcher' // clasa main a aplicatiei
 }
 
 test {
