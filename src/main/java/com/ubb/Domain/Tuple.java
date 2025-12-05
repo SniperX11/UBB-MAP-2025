@@ -38,12 +38,11 @@ public class Tuple<E1, E2> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Tuple<?, ?> tuple = (Tuple<?, ?>) o;
-        return e1.equals(tuple.e1) && e2.equals(tuple.e2);
+        return Objects.equals(e1, tuple.e1) && Objects.equals(e2, tuple.e2);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(e1, e2);
     }
-
 }

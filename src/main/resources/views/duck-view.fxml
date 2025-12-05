@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Legatura cu Controller-ul se face aici: fx:controller -->
+<!-- Legatura cu Controller-ul: fx:controller -->
 <BorderPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ubb.UI.DuckController">
     <top>
         <VBox alignment="CENTER" spacing="10.0" BorderPane.alignment="CENTER">

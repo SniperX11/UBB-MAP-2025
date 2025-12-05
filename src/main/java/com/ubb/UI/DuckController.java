@@ -49,8 +49,8 @@ public class DuckController {
 
     @FXML
     public void initialize() {
-        // 1. Configurare Coloane Tabel
-        // String-urile trebuie sa corespunda cu numele campurilor din clasa Duck/User
+        //  Configurare Coloane Tabel
+        // String-urile trebuie sa corespunda cu numele campurilor din clasa Duck
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colNume.setCellValueFactory(new PropertyValueFactory<>("username"));
         colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
@@ -58,13 +58,13 @@ public class DuckController {
         colViteza.setCellValueFactory(new PropertyValueFactory<>("viteza"));
         colRezistenta.setCellValueFactory(new PropertyValueFactory<>("rezistenta"));
 
-        // 2. Configurare ComboBox
+        //  Configurare ComboBox
         comboType.getItems().add("TOATE");
         for (TipRata tip : TipRata.values()) {
             comboType.getItems().add(tip.toString());
         }
 
-        // 3. Ascultator pentru schimbarea selectiei
+        //  Ascultator pentru schimbarea selectiei
         comboType.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             filterData(newVal);
         });

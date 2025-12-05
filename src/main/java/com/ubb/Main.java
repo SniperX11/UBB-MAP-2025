@@ -5,6 +5,7 @@ import com.ubb.Factory.EventFactory;
 import com.ubb.Repository.DB_Repo.*;
 import com.ubb.Repository.FileRepo.*;
 import com.ubb.Repository.Repository;
+import com.ubb.Repository.paging.PagingRepository;
 import com.ubb.Service.*;
 import com.ubb.UI.ConsoleUI;
 import com.ubb.Validators.*;
@@ -38,7 +39,7 @@ public class Main {
         final String dbUser = "postgres";
         final String dbPass = Password.getPassword();
 
-        Repository<Long, User> userRepo = new UserDbRepository(url,dbUser,dbPass,userValidator);
+        PagingRepository<Long,User> userRepo = new UserDbRepository(url,dbUser,dbPass,userValidator);
         Repository<Tuple<Long,Long>, Friendship> friendshipRepo = new FriendshipDbRepository(url,dbUser,dbPass,friendshipValidator);
         Repository<Long, Message> messageRepo = new MessageDbRepository(url,dbUser,dbPass,messageValidator);
         Repository<Long, Event> eventRepo = new EventDbRepository(url,dbUser,dbPass,eventValidator);

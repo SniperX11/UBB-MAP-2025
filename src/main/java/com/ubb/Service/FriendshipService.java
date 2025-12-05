@@ -29,6 +29,9 @@ public class FriendshipService {
     }
 
     public Friendship removeFriendship(Long userId1, Long userId2) {
+        if(userRepo.findOne(userId1) == null || userRepo.findOne(userId2) == null) {
+            throw new IllegalArgumentException("One or both users do not exist.");
+        }
         if( userRepo.findOne(userId1) == null || userRepo.findOne(userId2) == null) {
             throw new IllegalArgumentException("One or both users do not exist.");
         }

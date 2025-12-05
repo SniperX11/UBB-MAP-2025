@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="550.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ubb.UI.UserAddController">
+    <children>
+        <VBox spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <padding>
+                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            </padding>
+            <children>
+                <Label text="Adaugare Utilizator" textFill="#2c3e50">
+                    <font>
+                        <Font name="System Bold" size="18.0" />
+                    </font>
+                </Label>
+                <Separator prefWidth="200.0" />
+
+                <!-- Selectie Tip -->
+                <GridPane vgap="10.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="120.0" minWidth="10.0" prefWidth="100.0" />
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" prefWidth="200.0" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                    </rowConstraints>
+                    <children>
+                        <Label text="Tip Utilizator:" />
+                        <ComboBox fx:id="comboUserType" prefWidth="200.0" GridPane.columnIndex="1" />
+                        <Label text="Username:" GridPane.rowIndex="1" />
+                        <TextField fx:id="txtUsername" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label text="Email:" GridPane.rowIndex="2" />
+                        <TextField fx:id="txtEmail" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label text="Parola:" GridPane.rowIndex="3" />
+                        <PasswordField fx:id="txtPassword" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    </children>
+                </GridPane>
+
+                <Separator prefWidth="200.0" />
+
+                <!-- Container pentru PERSOANA -->
+                <VBox fx:id="containerPersoana" spacing="10.0" managed="false" visible="false">
+                    <children>
+                        <Label text="Detalii Persoana" style="-fx-font-weight: bold;" />
+                        <GridPane vgap="5.0">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="120.0" minWidth="10.0" prefWidth="100.0" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" />
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints minHeight="30.0" />
+                                <RowConstraints minHeight="30.0" />
+                                <RowConstraints minHeight="30.0" />
+                                <RowConstraints minHeight="30.0" />
+                                <RowConstraints minHeight="30.0" />
+                            </rowConstraints>
+                            <children>
+                                <Label text="Nume:" />
+                                <TextField fx:id="txtNume" GridPane.columnIndex="1" />
+                                <Label text="Prenume:" GridPane.rowIndex="1" />
+                                <TextField fx:id="txtPrenume" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                <Label text="Data Nasterii:" GridPane.rowIndex="2" />
+                                <DatePicker fx:id="dateNastere" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                <Label text="Ocupatie:" GridPane.rowIndex="3" />
+                                <TextField fx:id="txtOcupatie" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                <Label text="Empatie (1-10):" GridPane.rowIndex="4" />
+                                <Slider fx:id="sliderEmpatie" blockIncrement="1.0" majorTickUnit="1.0" max="10.0" min="1.0" minorTickCount="0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="5.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                            </children>
+                        </GridPane>
+                    </children>
+                </VBox>
+
+                <!-- Container pentru RATA  -->
+                <VBox fx:id="containerDuck" spacing="10.0" managed="false" visible="false">
+                    <children>
+                        <Label text="Detalii Rata" style="-fx-font-weight: bold;" />
+                        <GridPane vgap="5.0">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="120.0" minWidth="10.0" prefWidth="100.0" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" />
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints minHeight="30.0" />
+                                <RowConstraints minHeight="30.0" />
+                                <RowConstraints minHeight="30.0" />
+                            </rowConstraints>
+                            <children>
+                                <Label text="Tip Rata:" />
+                                <ComboBox fx:id="comboDuckType" prefWidth="200.0" GridPane.columnIndex="1" />
+                                <Label text="Viteza:" GridPane.rowIndex="1" />
+                                <TextField fx:id="txtViteza" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                <Label text="Rezistenta:" GridPane.rowIndex="2" />
+                                <TextField fx:id="txtRezistenta" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                            </children>
+                        </GridPane>
+                    </children>
+                </VBox>
+
+                <!-- Butoane Actiune -->
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" VBox.vgrow="ALWAYS">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#handleCancel" text="Anuleaza" />
+                        <Button mnemonicParsing="false" onAction="#handleSave" prefWidth="80.0" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" text="Salvează" />
+                    </children>
+                    <padding>
+                        <Insets top="10.0" />
+                    </padding>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

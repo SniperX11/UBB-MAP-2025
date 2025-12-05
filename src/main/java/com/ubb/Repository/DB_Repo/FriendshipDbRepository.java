@@ -36,7 +36,7 @@ public class FriendshipDbRepository implements Repository<Tuple<Long,Long>, Frie
         if (id == null) {
             throw new IllegalArgumentException("Id nu opoate fi null");
         }
-        String sql = "SELECT * FROM frienships WHERE id1= ? AND id2= ?";
+        String sql = "SELECT * FROM friendships WHERE id1= ? AND id2= ?";
         try(Connection conn = DriverManager.getConnection(url, username, password);
             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1,id.getE1());

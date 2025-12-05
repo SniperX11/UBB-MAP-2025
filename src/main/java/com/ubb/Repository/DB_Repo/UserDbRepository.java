@@ -5,14 +5,19 @@ import com.ubb.Domain.Persoana;
 import com.ubb.Domain.TipRata;
 import com.ubb.Domain.User;
 import com.ubb.Repository.Repository;
+import com.ubb.Repository.paging.Page;
+import com.ubb.Repository.paging.Pageable;
+import com.ubb.Repository.paging.PagingRepository;
 import com.ubb.Validators.Validator;
 
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
-public class UserDbRepository implements Repository<Long,User> {
+public class UserDbRepository implements PagingRepository<Long, User> {
     private final String url;
     private final String username;
     private final String password;
@@ -24,6 +29,40 @@ public class UserDbRepository implements Repository<Long,User> {
         this.validator = validator;
     }
 
+    @Override
+    public Page<User> findAll(Pageable pageable) {
+        List<User> users = new ArrayList<>();
+
+        // LIMIT = cat de mare e pagina, OFFSET = cati sarim
+        String sql = "SELECT * FROM users LIMIT ? OFFSET ?";
+        String countSql = "SELECT COUNT(*) AS total FROM users";
+
+        int totalElements = 0;
+
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            // Luam datele paginii
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setInt(1, pageable.getPageSize());
+                ps.setInt(2, pageable.getPageSize() * pageable.getPageNumber());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        users.add(exactEntity(rs));
+                    }
+                }
+            }
+            //  Numaram totalul (pentru a sti cate pagini sunt in total)
+            try (PreparedStatement psCount = connection.prepareStatement(countSql);
+                 ResultSet rsCount = psCount.executeQuery()) {
+                if (rsCount.next()) {
+                    totalElements = rsCount.getInt("total");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new Page<>(users, totalElements);
+    }
     private User exactEntity(ResultSet rs) throws SQLException {
         Long id = rs.getLong("id");
         String userType = rs.getString("user_type");

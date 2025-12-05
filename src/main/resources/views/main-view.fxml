@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ubb.UI.MainController">
+    <children>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <tabs>
+                <Tab text="Gestiune Utilizatori">
+                    <content>
+                        <AnchorPane fx:id="userTabContent" />
+                    </content>
+                </Tab>
+                <Tab text="Prietenii">
+                    <content>
+                        <AnchorPane fx:id="friendshipTabContent" />
+                    </content>
+                </Tab>
+                <Tab text="Statistici">
+                    <content>
+                        <AnchorPane fx:id="statsTabContent" />
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </children>
+</AnchorPane>
